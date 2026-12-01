@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <meta name="description"
+        content="An analogue clock with a smooth sweeping second hand, a digital readout, and a dial that turns from day to night with the hour.">
+    <meta name="color-scheme" content="light dark">
+    <!-- Kept in step with the dial by index.js; the day palette is the default. -->
+    <meta name="theme-color" content="#fff4e6">
+    <title>Analogue Clock</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='none' stroke='%237a3708' stroke-width='1.5'/><path d='M8 4.5V8l2.5 2' fill='none' stroke='%23e8590c' stroke-width='1.5' stroke-linecap='round'/></svg>">
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <main class="stage">
+        <!-- One labelled image: the ticks and hands carry no meaning alone, and the time is already text in the readout. -->
+        <div class="clock" role="img" aria-label="Analogue clock face">
+            <div class="face">
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+                <span class="tick"></span>
+            </div>
+            <div class="hand hand--hour" id="hour"></div>
+            <div class="hand hand--minute" id="minute"></div>
+            <div class="hand hand--second" id="second"></div>
+            <div class="pin"></div>
+        </div>
+
+        <!-- aria-live="off" is the default, stated explicitly: a clock announcing itself every second would be unusable. -->
+        <time class="readout" id="readout" aria-live="off"></time>
+
+        <noscript>
+            <p class="notice">This clock needs JavaScript to move the hands.</p>
+        </noscript>
+    </main>
+
+    <script src="index.js" defer></script>
+</body>
+
+</html>

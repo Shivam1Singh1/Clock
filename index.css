@@ -1,0 +1,229 @@
+/* Analogue clock: dial geometry, hand sizing and the day/night palettes. */
+/* Every length inside the dial is a percentage of the dial itself, so the */
+/* whole face scales from one rule (.clock { width }) with no breakpoints. */
+
+/* ---- Themes ------------------------------------------------------------ */
+
+/* The dial switches on the time of day, not an OS preference: orange on white */
+/* by day, purple and silver at night. index.js stamps data-period on <html>. */
+/* Each shade is declared once below; the blocks after only map a palette onto */
+/* the generic names the rest of the stylesheet reads. */
+:root {
+    /* Day: white face, burnt-orange hands, warm amber surround. */
+    --day-face: #ffffff;
+    --day-rim: #ffb574;
+    --day-tick: #b9773f;
+    --day-hand: #7a3708;
+    --day-second: #e8590c;
+    --day-text: #5c2a06;
+    --day-bg-a: #fff4e6;
+    --day-bg-b: #ffcf9e;
+
+    /* Night: deep plum face, silver hands, lilac second hand. */
+    --night-face: #1e1830;
+    --night-rim: #4a3a6e;
+    --night-tick: #9a90b8;
+    --night-hand: #dcdce9;
+    --night-second: #b88cf5;
+    --night-text: #dcdce9;
+    --night-bg-a: #15101f;
+    --night-bg-b: #2e2248;
+
+    /* Day is the default, so the dial is styled before index.js runs and */
+    /* stays styled if JavaScript never runs at all. */
+    color-scheme: light;
+    --face: var(--day-face);
+    --rim: var(--day-rim);
+    --tick: var(--day-tick);
+    --hand: var(--day-hand);
+    --second: var(--day-second);
+    --text: var(--day-text);
+    --bg-a: var(--day-bg-a);
+    --bg-b: var(--day-bg-b);
+}
+
+/* Pre-script guess only: with no time to read yet, a dark-mode visitor gets */
+/* night instead of a flash of bright orange. The :not([data-period]) scope */
+/* stops this applying the instant index.js stamps the attribute. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-period]) {
+        color-scheme: dark;
+        --face: var(--night-face);
+        --rim: var(--night-rim);
+        --tick: var(--night-tick);
+        --hand: var(--night-hand);
+        --second: var(--night-second);
+        --text: var(--night-text);
+        --bg-a: var(--night-bg-a);
+        --bg-b: var(--night-bg-b);
+    }
+}
+
+:root[data-period="night"] {
+    color-scheme: dark;
+    --face: var(--night-face);
+    --rim: var(--night-rim);
+    --tick: var(--night-tick);
+    --hand: var(--night-hand);
+    --second: var(--night-second);
+    --text: var(--night-text);
+    --bg-a: var(--night-bg-a);
+    --bg-b: var(--night-bg-b);
+}
+
+/* Nothing transitions: the palette flips twice a day, and a transition on */
+/* .hand would fight the per-frame transform that index.js writes to sweep. */
+
+/* ---- Layout ------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100dvh;
+    background: linear-gradient(140deg, var(--bg-a), var(--bg-b));
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1rem, 4vw, 2rem);
+    padding: clamp(1rem, 4vw, 2rem);
+}
+
+/* Constrained on both axes and capped in rem, so the dial stays fully visible */
+/* in portrait and landscape without growing without limit on a wide desktop. */
+.clock {
+    position: relative;
+    width: min(80vw, 60vh, 26rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--face);
+    border: clamp(6px, 1.4vw, 11px) solid var(--rim);
+    box-shadow:
+        0 30px 60px -25px rgba(0, 0, 0, 0.45),
+        inset 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.face {
+    position: absolute;
+    inset: 0;
+}
+
+/* ---- Hour marks -------------------------------------------------------- */
+
+/* Each mark is a full-height sliver pinned to the centre then rotated about */
+/* it; the visible dash is drawn by ::before at the top. Keeping the index in */
+/* the stylesheet rather than a style attribute lets the page run under a CSP */
+/* with no 'unsafe-inline' in style-src. */
+.tick {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    transform: translateX(-50%) rotate(calc(var(--i) * 30deg));
+}
+
+.tick:nth-child(1) { --i: 1; }
+.tick:nth-child(2) { --i: 2; }
+.tick:nth-child(3) { --i: 3; }
+.tick:nth-child(4) { --i: 4; }
+.tick:nth-child(5) { --i: 5; }
+.tick:nth-child(6) { --i: 6; }
+.tick:nth-child(7) { --i: 7; }
+.tick:nth-child(8) { --i: 8; }
+.tick:nth-child(9) { --i: 9; }
+.tick:nth-child(10) { --i: 10; }
+.tick:nth-child(11) { --i: 11; }
+.tick:nth-child(12) { --i: 12; }
+
+.tick::before {
+    content: "";
+    position: absolute;
+    top: 3.5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 6%;
+    background: var(--tick);
+    border-radius: 2px;
+}
+
+/* The quarters (3, 6, 9, 12) read longer and darker, as on a real dial. */
+.tick:nth-child(3n)::before {
+    width: 4px;
+    height: 9%;
+    background: var(--hand);
+}
+
+/* ---- Hands ------------------------------------------------------------- */
+
+/* transform-origin: bottom center pivots each hand at the centre pin. */
+/* JavaScript overwrites transform wholesale, so the translateX(-50%) that */
+/* centres the hand is repeated there; see index.js. */
+.hand {
+    position: absolute;
+    left: 50%;
+    background: var(--hand);
+    border-radius: 999px;
+    transform-origin: bottom center;
+    transform: translateX(-50%);
+}
+
+.hand--hour {
+    width: 1.9%;
+    height: 27%;
+    top: 23%;
+}
+
+.hand--minute {
+    width: 1.5%;
+    height: 37%;
+    top: 13%;
+}
+
+.hand--second {
+    width: 0.9%;
+    height: 43%;
+    top: 7%;
+    background: var(--second);
+}
+
+.pin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3.5%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: var(--second);
+    border: 2px solid var(--face);
+    border-radius: 50%;
+}
+
+/* ---- Readout ----------------------------------------------------------- */
+
+/* Tabular figures stop the text jittering as the digits change. */
+.readout {
+    font-size: clamp(1rem, 4vw, 1.4rem);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+}
+
+.notice {
+    font-size: 0.95rem;
+    opacity: 0.75;
+    text-align: center;
+}
